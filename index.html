@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>大樹林滯洪池 B池 水の秘密基地 — 線上遊歷</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1114;color:#eef3f0;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .bar{position:absolute;left:0;right:0;display:flex;gap:8px;align-items:center;
+    padding:8px 10px;pointer-events:none;z-index:10}
+  #topbar{top:0;background:linear-gradient(180deg,rgba(5,10,12,.82),rgba(5,10,12,0))}
+  #title{font-size:17px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 4px #000;white-space:nowrap}
+  #title small{display:block;font-size:11px;font-weight:400;opacity:.85}
+  .spacer{flex:1}
+  button{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(16,30,34,.88);
+    color:#eef3f0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;min-height:44px}
+  button:active{transform:scale(.97)}
+  button.on{background:#1d6f5f;border-color:#7fd8c3}
+  button.warn.on{background:#8a5a12;border-color:#ffcf7d}
+  #presets{bottom:0;overflow-x:auto;overflow-y:hidden;background:linear-gradient(0deg,rgba(5,10,12,.85),rgba(5,10,12,0));
+    padding-bottom:12px;scrollbar-width:none}
+  #presets::-webkit-scrollbar{display:none}
+  #presets button{white-space:nowrap;flex:0 0 auto}
+  #panel{position:absolute;top:64px;right:10px;width:248px;max-height:calc(100% - 150px);overflow-y:auto;
+    background:rgba(10,20,24,.90);border:1px solid rgba(255,255,255,.22);border-radius:14px;
+    padding:12px;z-index:11;font-size:14px}
+  #panel h3{margin:10px 0 6px;font-size:13px;opacity:.85;font-weight:700}
+  #panel h3:first-child{margin-top:0}
+  #panel .row{display:flex;gap:6px;flex-wrap:wrap}
+  #panel button{padding:8px 10px;font-size:14px;min-height:40px;flex:1 1 auto}
+  #panel input[type=range]{width:100%;height:36px;accent-color:#2fbf9b}
+  .val{font-variant-numeric:tabular-nums;opacity:.95}
+  #panelToggle{position:absolute;top:64px;right:10px;z-index:12;display:none}
+  @media (max-width:760px){
+    #panel{display:none;top:112px}
+    #panel.open{display:block}
+    #panelToggle{display:block}
+    #title{font-size:15px}
+  }
+  #labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+  .label{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
+    background:rgba(8,18,20,.82);border:1px solid rgba(127,216,195,.8);color:#dff5ee;
+    padding:5px 9px;border-radius:999px;font-size:13px;white-space:nowrap}
+  .label::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;
+    background:rgba(127,216,195,.8)}
+  .label.small{font-size:11px;padding:3px 7px;opacity:.92}
+  .label.south{border-color:rgba(255,207,125,.9);color:#ffe9c4}
+  #card{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));z-index:13;
+    background:rgba(9,19,23,.94);border:1px solid rgba(127,216,195,.55);border-radius:16px;
+    padding:14px 16px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #card h2{margin:0 28px 6px 0;font-size:19px}
+  #card p{margin:6px 0;line-height:1.55;font-size:15px}
+  #card .nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  #card .num{background:rgba(47,191,155,.16);border-radius:10px;padding:6px 10px;font-size:13px}
+  #card .num b{display:block;font-size:16px}
+  #cardClose{position:absolute;top:8px;right:8px;padding:6px 11px;min-height:36px}
+  #loading{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;
+    justify-content:center;background:#0b1114;z-index:50;font-size:16px}
+  #loadbar{width:min(320px,70vw);height:10px;border-radius:99px;background:#223;overflow:hidden}
+  #loadfill{height:100%;width:0;background:#2fbf9b;transition:width .2s}
+  #hint{position:absolute;left:10px;top:64px;z-index:9;font-size:12px;opacity:.88;
+    background:rgba(8,16,19,.65);padding:6px 10px;border-radius:9px;pointer-events:none;max-width:46vw}
+  #joy{position:absolute;left:22px;bottom:92px;width:118px;height:118px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);background:rgba(20,34,38,.45);z-index:12;display:none;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;
+    background:rgba(127,216,195,.75);transform:translate(-50%,-50%)}
+  #tourBar{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;z-index:12;display:none;
+    gap:8px;align-items:center;background:rgba(9,19,23,.9);padding:8px 12px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.25);font-size:14px;white-space:nowrap}
+  #rangeTag{position:absolute;left:10px;bottom:70px;z-index:9;font-size:12px;display:none;
+    background:rgba(90,60,10,.85);padding:6px 10px;border-radius:9px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js",
+  "three/addons/":"./vendor/addons/"
+}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="labels"></div>
+
+<div class="bar" id="topbar">
+  <div id="title">大樹林滯洪池 B池<small>水の秘密基地・線上遊歷（挑高 9 m 地下滯洪池）</small></div>
+  <div class="spacer"></div>
+  <button id="modeOrbit" class="on">軌道環視</button>
+  <button id="modeWalk">第一人稱步行</button>
+  <button id="tourBtn">▶ 自動導覽</button>
+</div>
+
+<div id="hint">拖曳旋轉・雙指縮放・點標籤看說明</div>
+<button id="panelToggle">控制面板</button>
+
+<div id="panel">
+  <h3>水位模擬</h3>
+  <input type="range" id="waterSlider" min="0.1" max="8.6" step="0.05" value="0.4">
+  <div class="val" id="waterVal"></div>
+  <div class="row" style="margin-top:6px">
+    <button id="rainBtn">暴雨蓄水</button>
+    <button id="pumpBtn">啟動抽水</button>
+  </div>
+  <div class="val" id="pumpVal" style="margin-top:4px"></div>
+
+  <h3>LED 燈光</h3>
+  <div class="row">
+    <button data-led="green">綠</button>
+    <button data-led="warm">暖黃</button>
+    <button data-led="red">紅橙</button>
+    <button data-led="auto" class="on">自動循環</button>
+    <button data-led="zone">分區原色</button>
+  </div>
+
+  <h3>採光井光束</h3>
+  <div class="row"><button id="beamBtn" class="on">光束開</button></div>
+  <input type="range" id="beamSlider" min="0" max="100" value="55">
+
+  <h3>顯示</h3>
+  <div class="row">
+    <button id="ceilBtn" class="on">頂板/樑格</button>
+    <button id="labelBtn" class="on">標籤</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button id="rangeBtn">參訪區範圍</button>
+    <button id="southBtn">南段（未參訪）</button>
+  </div>
+  <h3>步行高度</h3>
+  <div class="row">
+    <button id="upBtn">上升</button>
+    <button id="downBtn">下降</button>
+  </div>
+</div>
+
+<div id="rangeTag">黃框以北＝參訪區；腰部以南為未參訪區</div>
+
+<div id="card">
+  <button id="cardClose">✕</button>
+  <h2 id="cardTitle"></h2>
+  <p id="cardBody"></p>
+  <div class="nums" id="cardNums"></div>
+</div>
+
+<div id="tourBar">
+  <button id="tourPrev">◀ 上一段</button>
+  <span id="tourName"></span>
+  <button id="tourPause">暫停</button>
+  <button id="tourNext">下一段 ▶</button>
+  <button id="tourStop">結束</button>
+</div>
+
+<div id="joy"><div id="joyKnob"></div></div>
+<div class="bar" id="presets"></div>
+
+<div id="loading">
+  <div>載入地下宮殿中…</div>
+  <div id="loadbar"><div id="loadfill"></div></div>
+  <div id="loadpct">0%</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const B = (x,y,z)=>new THREE.Vector3(x,z,-y);   // Blender 座標 -> Three
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1114);
+scene.fog = new THREE.Fog(0x0b1114, 90, 320);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+
+const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .1, 800);
+camera.position.copy(B(-10,46,2.5));
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(B(4,80,1.2));
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.maxDistance = 48; controls.minDistance = 1.2;
+controls.maxPolarAngle = Math.PI*.56; controls.minPolarAngle = Math.PI*.06;
+
+// ---- 池體邊界限制：相機/目標不得跑到池外（俯視全區例外，限全區範圍）----
+const POLY=[[-17.76,-44.01],[1.48,-58.54],[8.43,-55.87],[6.28,-34.25],[-1.36,-12.50],[-10.91,-2.99],[-12.31,7.10],[20.38,65.08],[45.44,93.50],[-21.92,86.49]];
+function pipB(x,y){let ins=false;for(let i=0;i<POLY.length;i++){const [x1,y1]=POLY[i],[x2,y2]=POLY[(i+1)%POLY.length];
+  if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)ins=!ins;}return ins;}
+function distB(x,y){let best=1e9;for(let i=0;i<POLY.length;i++){const [ax,ay]=POLY[i],[bx,by]=POLY[(i+1)%POLY.length];
+  const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+  best=Math.min(best,Math.hypot(x-(ax+t*dx),y-(ay+t*dy)));}return best;}
+const COL_PTS_B=[];
+for(const x of [-12.5,-3.5,5.5,14.5,23.5]) for(let j=0;j<17;j++){
+  const y=-45.5+9*j; if(pipB(x,y)&&distB(x,y)>3) COL_PTS_B.push([x,y]); }
+let planMode=false;
+const _prevCam=camera.position.clone(), _prevTgt=controls.target.clone();
+function camValid(p){ // p: Three 座標；Blender (x,-z)，高度 p.y
+  const bx=p.x, by=-p.z;
+  if(planMode||fly) return bx>-34&&bx<58&&by>-72&&by<108&&p.y<190;
+  return pipB(bx,by)&&distB(bx,by)>0.6&&p.y>0.45&&p.y<8.65;
+}
+function tgtValid(p){
+  const bx=p.x, by=-p.z;
+  if(planMode) return bx>-34&&bx<58&&by>-72&&by<108;
+  return (pipB(bx,by)||distB(bx,by)<1.2)&&p.y>-0.5&&p.y<9.5;
+}
+function clampToValid(objPos, prev, validFn){
+  if(validFn(objPos)){ prev.copy(objPos); return; }
+  if(!validFn(prev)){ objPos.copy(prev); return; }
+  let lo=0, hi=1; // 二分搜尋回到邊界內
+  for(let i=0;i<24;i++){
+    const mid=(lo+hi)/2;
+    const p=prev.clone().lerp(objPos,mid);
+    if(validFn(p)) lo=mid; else hi=mid;
+  }
+  objPos.copy(prev.clone().lerp(objPos,lo));
+  prev.copy(objPos);
+}
+function clampCamera(){
+  // 步行穿柱近似碰撞：推離柱心 0.85 m
+  if(mode==='walk'){
+    for(const [cx,cy] of COL_PTS_B){
+      const dx=camera.position.x-cx, dy=(-camera.position.z)-cy;
+      const d=Math.hypot(dx,dy);
+      if(d<0.85&&d>1e-4){
+        camera.position.x=cx+dx/d*0.85;
+        camera.position.z=-(cy+dy/d*0.85);
+      }
+    }
+  }
+  clampToValid(camera.position,_prevCam,camValid);
+  clampToValid(controls.target,_prevTgt,tgtValid);
+  window.__tourState={camB:[camera.position.x,-camera.position.z,camera.position.y],
+    tgtB:[controls.target.x,-controls.target.z,controls.target.y],planMode,mode};
+}
+
+// ---- 燈光（前端重建）----
+scene.add(new THREE.HemisphereLight(0xbfd4d8, 0x2a2118, .55));
+const sun = new THREE.DirectionalLight(0xdfeaf2, 1.1);
+sun.position.set(30,60,20); scene.add(sun);
+const ledLights = [];
+[[-12.5,40],[-3.5,58],[5.5,72],[-10,20],[-6,-16],[2,84]].forEach(([x,y])=>{
+  const l = new THREE.PointLight(0xffb36b, 520, 55, 1.9);
+  l.position.copy(B(x,y,3.1)); scene.add(l); ledLights.push(l);
+});
+const pumpLight = new THREE.PointLight(0xcfe4f2, 650, 60, 1.8);
+pumpLight.position.copy(B(24,84,6)); scene.add(pumpLight);
+
+// ---- 模型 ----
+let model=null, waterGroup=null, ceilingGroup=null;
+const materials = {};
+const manager = new THREE.LoadingManager();
+manager.onProgress = (u,loaded,total)=>{
+  const p = total? Math.round(loaded/total*100):0;
+  document.getElementById('loadfill').style.width = p+'%';
+  document.getElementById('loadpct').textContent = p+'%';
+};
+function onModel(gltf){
+  model = gltf.scene;
+  model.traverse(o=>{
+    if(o.isMesh){
+      o.material = o.material.clone();
+      o.material.envMapIntensity = .35;
+      materials[o.material.name] = o.material;
+      if(o.material.name==='Water'){
+        o.material.metalness=.25; o.material.roughness=.08;
+        o.material.transparent=true; o.material.opacity=.30;
+        o.material.color.set(0x8fb3a4);
+      }
+    }
+    if(o.name==='Water') waterGroup=o;
+    if(o.name==='Ceiling') ceilingGroup=o;
+  });
+  if(materials.GlowPanel) materials.GlowPanel.emissiveIntensity=.45;
+  scene.add(model);
+  buildBeams(); buildGlowPoints(); buildRangeOverlay(); buildLabels(); buildMarkers();
+  document.getElementById('loading').style.display='none';
+  applyLED('auto'); updateWater(0.4);
+  const q = new URLSearchParams(location.search);
+  if(q.get('view')) goPreset(q.get('view'), true);
+  if(q.get('card')) openCard(q.get('card'));
+  if(q.get('cam')){ const c=q.get('cam').split(',').map(Number);
+    const t=(q.get('tgt')||'0,60,1').split(',').map(Number);
+    planMode=false; controls.maxDistance=48;
+    camera.position.copy(B(c[0],c[1],c[2])); controls.target.copy(B(t[0],t[1],t[2]));
+    camera.lookAt(controls.target);
+    _prevCam.copy(camera.position); _prevTgt.copy(controls.target); }
+  if(q.get('test')==='clamp'){ // 驗證用：把相機/目標丟到池外，clamp 應拉回池內
+    camera.position.copy(B(120,160,4)); controls.target.copy(B(-90,-90,2)); }
+  if(q.get('water')){ const v=parseFloat(q.get('water'));
+    document.getElementById('waterSlider').value=v; updateWater(v); }
+}
+const loader = new GLTFLoader(manager);
+if(window.__GLB_B64){
+  const bin = atob(window.__GLB_B64);
+  const buf = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+  loader.parse(buf.buffer,'',onModel,e=>{document.getElementById('loadpct').textContent='載入失敗：'+e.message;});
+}else{
+  loader.load('model.glb', onModel, undefined,
+    e=>{document.getElementById('loadpct').textContent='載入失敗，請用 http server 開啟（見 README）';});
+}
+
+// ---- 採光井光束 ----
+const SKY = [[-10.25,-32.75],[-5.75,-14.75],[-10.25,28.75],[-1.25,51.25],[12.25,69.25]];
+const SKY_NUM = [1,2,3,4,6]; // 空拍圖編號：5 號為誤標，五座為 1、2、3、4、6（南段 1/2、參訪區 3/4/6）
+let beamGroup=null, beamMat=null;
+function buildBeams(){
+  beamGroup = new THREE.Group();
+  beamMat = new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.13,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  SKY.forEach(([x,y])=>{
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(.7,2.6,9,20,1,true), beamMat);
+    cone.position.copy(B(x+1.2,y-1.0,4.5));
+    cone.rotation.z = .13; cone.rotation.x = .10;
+    beamGroup.add(cone);
+    const spot = new THREE.SpotLight(0xd8ecff, 1600, 40, .42, .7, 1.6);
+    spot.position.copy(B(x,y,8.8));
+    spot.target.position.copy(B(x+2.4,y-2,0));
+    beamGroup.add(spot, spot.target);
+  });
+  scene.add(beamGroup);
+}
+document.getElementById('beamBtn').onclick = e=>{
+  if(!beamGroup) return;
+  beamGroup.visible = !beamGroup.visible;
+  e.target.classList.toggle('on', beamGroup.visible);
+  e.target.textContent = beamGroup.visible? '光束開':'光束關';
+};
+document.getElementById('beamSlider').oninput = e=>{
+  if(beamMat) beamMat.opacity = e.target.value/100*.24;
+};
+
+// ---- LED 倒影光點 + 變色 ----
+let glowPts=null, glowMat=null;
+const COL_PTS=[];
+for(const x of [-12.5,-3.5,5.5,14.5,23.5]) for(let j=0;j<17;j++) COL_PTS.push([x,-45.5+9*j]);
+function buildGlowPoints(){
+  const pos=[];
+  const POLY=[[-17.76,-44.01],[1.48,-58.54],[8.43,-55.87],[6.28,-34.25],[-1.36,-12.50],[-10.91,-2.99],[-12.31,7.10],[20.38,65.08],[45.44,93.50],[-21.92,86.49]];
+  const pip=(x,y)=>{let ins=false;for(let i=0;i<POLY.length;i++){const [x1,y1]=POLY[i],[x2,y2]=POLY[(i+1)%POLY.length];
+    if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)ins=!ins;}return ins;};
+  COL_PTS.forEach(([x,y])=>{ if(pip(x,y)) pos.push(x,0,-y); });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  glowMat=new THREE.PointsMaterial({color:0xffb36b,size:1.5,transparent:true,opacity:.34,
+    blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+  glowPts=new THREE.Points(g,glowMat); scene.add(glowPts);
+}
+const LED_HEX={green:0x2bff62,warm:0xffa63d,red:0xff3318,amber:0xffb84d,teal:0x2bd8e6};
+const LED_ZONE={green:0x2bff62,warm:0xffa63d,red:0xff3318,amber:0xffb84d,teal:0x2bd8e6};
+let ledMode='auto';
+function setLEDColor(hex){
+  const c=new THREE.Color(hex);
+  Object.entries(materials).forEach(([name,m])=>{
+    if(name.startsWith('LED_') && ledMode!=='zone'){
+      m.emissive.copy(c); m.emissiveIntensity=2.2; m.color.copy(c);
+    }
+  });
+  ledLights.forEach(l=>l.color.copy(c));
+  if(glowMat) glowMat.color.copy(c);
+  if(materials.Water) materials.Water.color.copy(c).lerp(new THREE.Color(0x8fb3a4),.72);
+}
+function applyLED(mode){
+  ledMode=mode;
+  document.querySelectorAll('[data-led]').forEach(b=>b.classList.toggle('on',b.dataset.led===mode));
+  if(mode==='zone'){
+    Object.entries(materials).forEach(([name,m])=>{
+      if(name.startsWith('LED_')){
+        const c=new THREE.Color(LED_ZONE[name.slice(4)]||0xffa63d);
+        m.emissive.copy(c); m.emissiveIntensity=2.0; m.color.copy(c);
+      }
+    });
+    ledLights.forEach(l=>l.color.set(0xffb36b));
+    if(glowMat) glowMat.color.set(0xffb36b);
+  }else if(mode!=='auto'){
+    setLEDColor(LED_HEX[mode]);
+  }
+}
+document.querySelectorAll('[data-led]').forEach(b=>b.onclick=()=>applyLED(b.dataset.led));
+
+// ---- 水位模擬 ----
+const AREA=3844; // B池平面面積 m²（OSM 輪廓）
+let waterLevel=0.4, pumpAnim=null, rainAnim=null;
+const waterSlider=document.getElementById('waterSlider');
+function updateWater(v){
+  waterLevel=v;
+  if(waterGroup) waterGroup.position.y = v-0.4;
+  if(glowPts) glowPts.position.y = 2*v-3.17;
+  const vol=Math.round(AREA*v);
+  let stage = v<1? '乾季參觀水位': v<4? '蓄水中': v<8? '暴雨蓄水': '接近溢流孔（8.42 m）';
+  document.getElementById('waterVal').textContent =
+    `水位 ${v.toFixed(2)} m・約 ${vol.toLocaleString()} m³（${stage}）`;
+}
+waterSlider.oninput=()=>{ stopPump(); updateWater(parseFloat(waterSlider.value)); };
+document.getElementById('rainBtn').onclick=()=>{
+  stopPump();
+  rainAnim={from:waterLevel,to:7.8,t:0};
+};
+const pumpBtn=document.getElementById('pumpBtn');
+function stopPump(){
+  pumpAnim=null; pumpBtn.classList.remove('on'); pumpBtn.textContent='啟動抽水';
+  if(flowGroup) flowGroup.visible=false;
+}
+pumpBtn.onclick=()=>{
+  if(pumpAnim){ stopPump(); document.getElementById('pumpVal').textContent='抽水停止'; return; }
+  if(waterLevel<=0.45){ document.getElementById('pumpVal').textContent='水位已在參觀水位'; return; }
+  rainAnim=null;
+  pumpAnim={t:0, startLevel:waterLevel};
+  pumpBtn.classList.add('on'); pumpBtn.textContent='停止抽水';
+  if(flowGroup) flowGroup.visible=true;
+};
+// 抽水水流示意：管線上升粒子
+let flowGroup=null, flowPts=null;
+function buildFlow(){
+  flowGroup=new THREE.Group(); flowGroup.visible=false;
+  const N=260, pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const px=14+(i%12)*1.9, wallY=86.49+0.104*(px+21.92);
+    pos[i*3]=px; pos[i*3+1]=Math.random()*8; pos[i*3+2]=-(wallY-1.45);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  flowPts=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fdcff,size:.32,
+    transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+  flowGroup.add(flowPts); scene.add(flowGroup);
+}
+buildFlow();
+
+// ---- 參訪區範圍提示 ----
+let rangeGroup=null;
+function buildRangeOverlay(){
+  rangeGroup=new THREE.Group(); rangeGroup.visible=false;
+  const mat=new THREE.MeshBasicMaterial({color:0xffcf7d,transparent:true,opacity:.16,
+    side:THREE.DoubleSide,depthWrite:false});
+  const south=new THREE.Mesh(new THREE.PlaneGeometry(46,72),mat);
+  south.rotation.x=-Math.PI/2; south.position.copy(B(-6,-24,0.55));
+  const lineMat=new THREE.LineBasicMaterial({color:0xffcf7d});
+  const pts=[B(-16,7,0.6),B(2,7,0.6)];
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat);
+  rangeGroup.add(south,line); scene.add(rangeGroup);
+}
+const rangeBtn=document.getElementById('rangeBtn');
+rangeBtn.onclick=()=>{
+  if(!rangeGroup) return;
+  rangeGroup.visible=!rangeGroup.visible;
+  rangeBtn.classList.toggle('on',rangeGroup.visible);
+  document.getElementById('rangeTag').style.display=rangeGroup.visible?'block':'none';
+};
+document.getElementById('southBtn').onclick=()=>{
+  if(rangeGroup && !rangeGroup.visible) rangeBtn.onclick();
+  goPreset('south');
+};
+
+// ---- 頂板 / 標籤開關 ----
+const ceilBtn=document.getElementById('ceilBtn');
+function setCeiling(v){
+  if(ceilingGroup) ceilingGroup.visible=v;
+  if(beamGroup) beamGroup.visible=v && document.getElementById('beamBtn').classList.contains('on');
+  ceilBtn.classList.toggle('on',v);
+}
+ceilBtn.onclick=()=>setCeiling(!(ceilingGroup&&ceilingGroup.visible));
+const labelBtn=document.getElementById('labelBtn');
+labelBtn.onclick=()=>{
+  const el=document.getElementById('labels');
+  const v=el.style.display!=='none';
+  el.style.display=v?'none':'block';
+  labelBtn.classList.toggle('on',!v);
+};
+
+// ---- 熱點與說明卡 ----
+const HOTSPOTS=[
+ {id:'stairs', name:'入口樓梯', pos:B(1.1,76,5.2), mats:['StairGrate','LEDStrip'],
+  body:'從管控中心正下方下來，鋼構三段折返：格柵踏板、金屬網欄杆、扶手下連續 LED 燈條。樓梯底分左右兩支步道，再各自垂直向南走到大平台，中間沒有其他橫向步道。',
+  nums:[['挑高','9 m'],['折返','三段'],['梯寬','約 1.4 m']]},
+ {id:'platform', name:'大平台', pos:B(-8,40,1.6), mats:['Deck'],
+  body:'參訪區南端的大平台，約在四根柱子的範圍內，是全景照片的站位。平台以南就是腰部，參訪路線不過最凹處。',
+  nums:[['範圍','四柱之間'],['約','9 × 9 m'],['棧道面','高出水面約 0.48 m']]},
+ {id:'pump', name:'抽水機（東北角）', pos:B(24,86,3.2), mats:['Pipe'],
+  body:'12 台抽水機集中在東北角：大泵粗立管彎頭穿牆、沉水泵圓筒半浸水中、上方吊鏈與電纜垂下。蓄滿後抽空約需 6 小時以上。試試控制面板的「暴雨蓄水」再「啟動抽水」。',
+  nums:[['台數','12（6大6小）'],['總抽水量','4.62 m³/s'],['約','277 m³/分']]},
+ {id:'skylight', name:'採光井', pos:B(-1.25,51.25,8.6), mats:['SkyMirror','SkyPerf'],
+  body:'頂板 5 座八角形觀察窗：外八角落在單一樑格內，內圈八角沖孔鋼板加十字框，斜面是鑽石切面般的鏡面。陽光斜射時形成「耶穌光」光束。參訪區看得到 3 座（編號 3、4、6），南段還有 2 座（編號 1、2）。',
+  nums:[['座數','5'],['外八角直徑','約 2.1 m'],['參訪區可見','3 座']]},
+ {id:'overflow', name:'溢流孔', pos:B(2,38,8.42), mats:['OverflowGlow'],
+  body:'東側斜牆（水道側）上方一排圓孔，緊貼樑下、三孔一組，孔內透金光。水位漲到這個高度就會溢流出去——把水位滑桿拉到接近 8.42 m 看看。',
+  nums:[['孔數','30'],['直徑','40 cm'],['高度','約 8.42 m']]},
+ {id:'tofu', name:'豆腐塊', pos:B(-8,58,0.5), mats:['Tofu'],
+  body:'池底 225 塊混凝土豆腐塊：四根柱之間排 3×3 塊，格網相對柱心略有位移（柱落在板縫交叉處），薄板頂面約與卵礫石面齊平。池底故意不封底、鋪卵礫石，避免地下水浮力把池體頂起；柱底與更深的混凝土基礎相接，表面看起來直接沒入礫石。豆腐塊原是頂板模板支撐，後來成為棧道基礎。',
+  nums:[['數量','225 塊（官方）'],['四柱之間','3 × 3 塊'],['池底','卵礫石不封底']]},
+ {id:'column', name:'柱與樑格', pos:B(-12.5,62,6.5), mats:['Concrete'],
+  body:'柱頂一定在兩根樑交叉的位置：四個樑格組成「田」字，柱就在田字四角，除非遇到邊緣斜牆。柱上成對 LED 燈具讓整個地下空間像伊斯坦堡地下水宮殿一樣變色。',
+  nums:[['柱數','30 根'],['柱距','9 m'],['樑格','4.5 m']]},
+ {id:'waist', name:'腰部（最凹處）', pos:B(-10,4,3.5), mats:[],
+  body:'池體是凹多邊形，腰部寬僅約 8 m。參訪只到腰部以北的上半段，沒有過最凹處——所以全景照片只看得到 5 座採光窗中的 3 座。腰部以南是未參訪區，可用「南段」按鈕飛過去看模型。',
+  nums:[['腰寬','約 8 m'],['全池長','約 152 m'],['面積','3,844 m²']]},
+];
+let highlightMats=[], markerRing=null;
+function buildMarkers(){
+  markerRing=new THREE.Mesh(new THREE.RingGeometry(.9,1.08,40),
+    new THREE.MeshBasicMaterial({color:0x7fd8c3,transparent:true,opacity:.95,
+      side:THREE.DoubleSide,depthTest:false}));
+  markerRing.visible=false; markerRing.renderOrder=99; scene.add(markerRing);
+  // 隱形點擊球
+  HOTSPOTS.forEach(h=>{
+    const s=new THREE.Mesh(new THREE.SphereGeometry(3.2,10,8),
+      new THREE.MeshBasicMaterial({visible:false}));
+    s.position.copy(h.pos); s.userData.hotspot=h.id; scene.add(s); h.hit=s;
+  });
+}
+function openCard(id){
+  const h=HOTSPOTS.find(x=>x.id===id); if(!h) return;
+  document.getElementById('cardTitle').textContent=h.name;
+  document.getElementById('cardBody').textContent=h.body;
+  document.getElementById('cardNums').innerHTML=
+    h.nums.map(([k,v])=>`<div class="num">${k}<b>${v}</b></div>`).join('');
+  document.getElementById('card').style.display='block';
+  highlightMats=h.mats.map(n=>materials[n]).filter(Boolean);
+  highlightMats.forEach(m=>{ if(!m.userData.origEmissive) m.userData.origEmissive=m.emissive.clone(); });
+  if(markerRing){ markerRing.position.copy(h.pos); markerRing.visible=true; }
+}
+function closeCard(){
+  document.getElementById('card').style.display='none';
+  highlightMats.forEach(m=>{ if(m.userData.origEmissive) m.emissive.copy(m.userData.origEmissive); });
+  highlightMats=[];
+  if(markerRing) markerRing.visible=false;
+}
+document.getElementById('cardClose').onclick=closeCard;
+
+// 標籤
+const labelEls=[];
+function buildLabels(){
+  const wrap=document.getElementById('labels');
+  HOTSPOTS.forEach(h=>{
+    const el=document.createElement('div');
+    el.className='label'; el.textContent=h.name;
+    el.onclick=()=>openCard(h.id);
+    wrap.appendChild(el); labelEls.push({el,pos:h.pos});
+  });
+  SKY.forEach(([x,y],i)=>{
+    const el=document.createElement('div');
+    el.className='label small'+(i<2?' south':'');
+    el.textContent='採光井 '+SKY_NUM[i]+(i<2?'（南段）':'');
+    el.onclick=()=>openCard('skylight');
+    wrap.appendChild(el); labelEls.push({el,pos:B(x,y,9.3)});
+  });
+}
+const _v=new THREE.Vector3();
+function updateLabels(){
+  const wrap=document.getElementById('labels');
+  if(wrap.style.display==='none') return;
+  labelEls.forEach(({el,pos})=>{
+    _v.copy(pos).project(camera);
+    const behind=_v.z>1||_v.z<-1;
+    const x=(_v.x*.5+.5)*innerWidth, y=(-_v.y*.5+.5)*innerHeight;
+    const dist=camera.position.distanceTo(pos);
+    el.style.display=(!behind && dist<190 && x>-80 && x<innerWidth+80 && y>40 && y<innerHeight-60)?'block':'none';
+    el.style.left=x+'px'; el.style.top=y+'px';
+    el.style.opacity=dist>120? .55:1;
+  });
+}
+// 點模型熱點（非拖曳才觸發）
+let downPos=null;
+renderer.domElement.addEventListener('pointerdown',e=>downPos=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!downPos) return;
+  const moved=Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1]);
+  downPos=null;
+  if(moved>6) return;
+  const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  const ray=new THREE.Raycaster(); ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(HOTSPOTS.map(h=>h.hit).filter(Boolean));
+  if(hits.length) openCard(hits[0].object.userData.hotspot);
+});
+
+// ---- 預設視點 ----
+const PRESETS=[
+ {id:'stairs', name:'樓梯入口', pos:B(7,63,2.4), tgt:B(1,78,4.5)},
+ {id:'west', name:'西腿步道', pos:B(-15,66,2.5), tgt:B(-13,42,1.6)},
+ {id:'platform', name:'大平台（照片構圖）', pos:B(-10,46,2.5), tgt:B(4,82,0.4)},
+ {id:'waist', name:'腰部', pos:B(-9,20,3.2), tgt:B(-8,-16,2.2)},
+ {id:'south', name:'南段（未參訪）', pos:B(-7,-6,3.4), tgt:B(-6,-44,2.0)},
+ {id:'pump', name:'東北角抽水機', pos:B(6,70,2.6), tgt:B(25,87,3.0)},
+ {id:'plan', name:'俯視全區', pos:B(6,14,165), tgt:B(6,15,0), plan:true},
+];
+let fly=null;
+function flyTo(pos,tgt,instant=false){
+  if(instant){
+    camera.position.copy(pos); controls.target.copy(tgt); camera.lookAt(tgt); return;
+  }
+  const m=new THREE.Matrix4().lookAt(pos,tgt,new THREE.Vector3(0,1,0));
+  fly={t:0, fromPos:camera.position.clone(), toPos:pos.clone(),
+       fromQ:camera.quaternion.clone(),
+       toQ:new THREE.Quaternion().setFromRotationMatrix(m),
+       fromTgt:controls.target.clone(), toTgt:tgt.clone()};
+}
+function goPreset(id,instant=false){
+  const p=PRESETS.find(x=>x.id===id); if(!p) return;
+  planMode=!!p.plan;
+  controls.maxDistance = planMode? 190:48;
+  if(p.plan) setCeiling(false); else if(ceilingGroup && !ceilingGroup.visible) setCeiling(true);
+  setMode('orbit');
+  flyTo(p.pos,p.tgt,instant);
+  document.querySelectorAll('#presets button').forEach(b=>
+    b.classList.toggle('on',b.dataset.id===id));
+}
+const presetsEl=document.getElementById('presets');
+PRESETS.forEach(p=>{
+  const b=document.createElement('button');
+  b.textContent=p.name; b.dataset.id=p.id;
+  b.onclick=()=>{ stopTour(); goPreset(p.id); };
+  presetsEl.appendChild(b);
+});
+
+// ---- 自動導覽 ----
+let tour=null;
+const tourBar=document.getElementById('tourBar');
+function startTour(){
+  tour={i:0,phase:'fly',t:0,paused:false};
+  tourBar.style.display='flex';
+  document.getElementById('tourBtn').classList.add('on');
+  tourGo(0);
+}
+function tourGo(i){
+  tour.i=(i+PRESETS.length)%PRESETS.length; tour.phase='fly'; tour.t=0;
+  document.getElementById('tourName').textContent=
+    `${tour.i+1}/${PRESETS.length} ${PRESETS[tour.i].name}`;
+  goPreset(PRESETS[tour.i].id);
+}
+function stopTour(){
+  tour=null; tourBar.style.display='none';
+  document.getElementById('tourBtn').classList.remove('on');
+}
+document.getElementById('tourBtn').onclick=()=>tour?stopTour():startTour();
+document.getElementById('tourStop').onclick=stopTour;
+document.getElementById('tourNext').onclick=()=>tour&&tourGo(tour.i+1);
+document.getElementById('tourPrev').onclick=()=>tour&&tourGo(tour.i-1);
+document.getElementById('tourPause').onclick=e=>{
+  if(!tour) return;
+  tour.paused=!tour.paused;
+  e.target.textContent=tour.paused?'繼續':'暫停';
+};
+
+// ---- 模式：軌道 / 步行 ----
+let mode='orbit';
+const keys={};
+let yaw=0,pitch=0,joyVec={x:0,y:0};
+function setMode(m){
+  mode=m;
+  document.getElementById('modeOrbit').classList.toggle('on',m==='orbit');
+  document.getElementById('modeWalk').classList.toggle('on',m==='walk');
+  controls.enabled = (m==='orbit');
+  document.getElementById('joy').style.display = m==='walk'?'block':'none';
+  document.getElementById('hint').textContent = m==='walk'
+    ? '拖曳看向・WASD/搖桿移動・Q/E 升降'
+    : '拖曳旋轉・雙指縮放・點標籤看說明';
+  if(m==='walk'){
+    const dir=new THREE.Vector3(); camera.getWorldDirection(dir);
+    yaw=Math.atan2(-dir.x,-dir.z); pitch=Math.asin(THREE.MathUtils.clamp(dir.y,-1,1));
+    if(camera.position.y>8) camera.position.y=2.5;
+    fly=null;
+  }
+}
+document.getElementById('modeOrbit').onclick=()=>setMode('orbit');
+document.getElementById('modeWalk').onclick=()=>{ stopTour(); setMode('walk'); };
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let lookDrag=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(mode==='walk') lookDrag=[e.clientX,e.clientY];
+});
+addEventListener('pointermove',e=>{
+  if(mode!=='walk'||!lookDrag) return;
+  yaw-=(e.clientX-lookDrag[0])*.004;
+  pitch-=(e.clientY-lookDrag[1])*.004;
+  pitch=THREE.MathUtils.clamp(pitch,-1.35,1.35);
+  lookDrag=[e.clientX,e.clientY];
+});
+addEventListener('pointerup',()=>lookDrag=null);
+// 虛擬搖桿
+const joy=document.getElementById('joy'), knob=document.getElementById('joyKnob');
+let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+joy.addEventListener('pointerup',()=>{joyId=null;joyVec={x:0,y:0};
+  knob.style.transform='translate(-50%,-50%)';});
+function joyMove(e){
+  const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
+  let dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+  const L=Math.hypot(dx,dy); if(L>1){dx/=L;dy/=L;}
+  joyVec={x:dx,y:dy};
+  knob.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;
+}
+let vertBtn=0;
+[['upBtn',1],['downBtn',-1]].forEach(([id,v])=>{
+  const el=document.getElementById(id);
+  el.addEventListener('pointerdown',()=>vertBtn=v);
+  el.addEventListener('pointerup',()=>vertBtn=0);
+  el.addEventListener('pointerleave',()=>vertBtn=0);
+});
+document.getElementById('panelToggle').onclick=()=>
+  document.getElementById('panel').classList.toggle('open');
+
+// ---- 主迴圈 ----
+const clock=new THREE.Clock();
+const LED_CYCLE=[0x2bff62,0xffa63d,0xff3318,0xffb84d].map(h=>new THREE.Color(h));
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+
+  if(fly){
+    fly.t+=dt/2.2;
+    const k=fly.t>=1?1:(1-Math.cos(fly.t*Math.PI))/2;
+    camera.position.lerpVectors(fly.fromPos,fly.toPos,k);
+    camera.quaternion.slerpQuaternions(fly.fromQ,fly.toQ,k);
+    controls.target.lerpVectors(fly.fromTgt,fly.toTgt,k);
+    if(fly.t>=1) fly=null;
+  }else if(mode==='orbit'){
+    controls.update();
+  }
+  if(tour && !tour.paused){
+    if(tour.phase==='fly' && !fly){ tour.phase='dwell'; tour.t=0; }
+    else if(tour.phase==='dwell'){
+      tour.t+=dt;
+      if(tour.t>4.5){
+        if(tour.i>=PRESETS.length-1) stopTour(); else tourGo(tour.i+1);
+      }
+    }
+  }
+  if(mode==='walk'){
+    camera.quaternion.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
+    const speed=(keys['shift']?11:5.5)*dt;
+    const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+    const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+    const mv=new THREE.Vector3();
+    if(keys['w']||keys['arrowup']) mv.add(fwd);
+    if(keys['s']||keys['arrowdown']) mv.sub(fwd);
+    if(keys['d']||keys['arrowright']) mv.add(right);
+    if(keys['a']||keys['arrowleft']) mv.sub(right);
+    mv.addScaledVector(fwd,-joyVec.y).addScaledVector(right,joyVec.x);
+    if(mv.lengthSq()>0) camera.position.addScaledVector(mv.normalize(),speed);
+    if(keys['e']) camera.position.y+=speed;
+    if(keys['q']) camera.position.y-=speed;
+    camera.position.y+=vertBtn*speed;
+    camera.position.y=THREE.MathUtils.clamp(camera.position.y,.7,8.4);
+    controls.target.copy(camera.position).add(fwd.multiplyScalar(10));
+  }
+  // LED 自動循環
+  if(ledMode==='auto' && materials.LED_warm){
+    const seg=t/6, i=Math.floor(seg)%LED_CYCLE.length;
+    const c=LED_CYCLE[i].clone().lerp(LED_CYCLE[(i+1)%LED_CYCLE.length],seg-Math.floor(seg));
+    setLEDColor(c.getHex());
+  }
+  // 水位動畫
+  if(rainAnim){
+    rainAnim.t+=dt/7;
+    const k=Math.min(rainAnim.t,1);
+    const v=rainAnim.from+(rainAnim.to-rainAnim.from)*(1-Math.cos(k*Math.PI))/2;
+    waterSlider.value=v; updateWater(v);
+    if(k>=1) rainAnim=null;
+  }
+  if(pumpAnim){
+    pumpAnim.t+=dt;
+    const v=Math.max(.4, pumpAnim.startLevel - pumpAnim.t*.55); // 示意速率
+    waterSlider.value=v; updateWater(v);
+    const vol=AREA*(pumpAnim.startLevel-v);
+    const realHrs=(AREA*(v-.4)/4.62/3600);
+    document.getElementById('pumpVal').textContent=
+      `抽水中 ${pumpAnim.t.toFixed(0)} 秒（示意加速）・已抽約 ${Math.round(vol).toLocaleString()} m³・以 4.62 m³/s 計剩餘約 ${realHrs.toFixed(1)} 小時`;
+    if(flowPts){
+      const p=flowPts.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        let y=p.getY(i)+dt*5.5; if(y>8.6) y=.4;
+        p.setY(i,y);
+      }
+      p.needsUpdate=true;
+    }
+    if(v<=.4){ stopPump();
+      document.getElementById('pumpVal').textContent='抽水完成，回到參觀水位'; }
+  }
+  // 熱點高亮脈動
+  if(highlightMats.length){
+    const s=.55+.45*Math.sin(t*5);
+    highlightMats.forEach(m=>{
+      const orig=m.userData.origEmissive||new THREE.Color(0);
+      m.emissive.copy(orig).lerp(new THREE.Color(0x2fbf9b),s*.65);
+      m.emissiveIntensity=1.4;
+    });
+  }
+  if(markerRing&&markerRing.visible){
+    markerRing.lookAt(camera.position);
+    const s=1+.18*Math.sin(t*5); markerRing.scale.set(s,s,s);
+  }
+  clampCamera();
+  renderer.render(scene,camera);
+  updateLabels();
+}
+animate();
+
+window.__tourDebug={camera,controls,B,goPreset,setMode,
+  setCam(c,t){planMode=false;controls.maxDistance=48;fly=null;
+    camera.position.copy(B(c[0],c[1],c[2]));controls.target.copy(B(t[0],t[1],t[2]));
+    camera.lookAt(controls.target);_prevCam.copy(camera.position);_prevTgt.copy(controls.target);},
+  throwOutside(){camera.position.copy(B(120,160,4));controls.target.copy(B(-90,-90,2));}};
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 大檔案與原始素材不進 repo
+*.blend
+*.mp4
+reference_photos/
+__pycache__/
+*.pyc
+.DS_Store
