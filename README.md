@@ -57,7 +57,7 @@
 
 4. **網頁版**：幾何由同一組參數匯出 glTF（`model.glb`，約 6.7 MB），Three.js 檢視器（`index.html`）加上互動功能；Three.js 本地副本在 `vendor/`，離線也能跑。
 
-另外還有一支 72 秒全區漫遊影片（Blender Cycles 渲染），檔案較大不放 repo，可向作者索取或見專案 Drive 資料夾。
+另外還有一支 72 秒全區漫遊影片（Blender Cycles 渲染，含配樂），檔案較大不放 repo，可向作者索取或見專案 Drive 資料夾。配樂由 Google Gemini API 的 Lyria 3.5 生成（ambient/cinematic minimal，鋼琴、馬林巴、水滴回聲與低頻弦樂，無人聲），AI 生成音樂，含 SynthID 浮水印，依 Gemini API 條款使用。
 
 ![漫遊影片封面](renders/roam_cover.jpg)
 
