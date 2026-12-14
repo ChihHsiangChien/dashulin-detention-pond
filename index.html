@@ -99,12 +99,12 @@ document.addEventListener('touchend',e=>{
 <div class="bar" id="topbar">
   <div id="title">大樹林滯洪池 B池<small>水の秘密基地・線上遊歷（挑高 9 m 地下滯洪池）</small></div>
   <div class="spacer"></div>
-  <button id="modeOrbit" class="on">軌道環視</button>
-  <button id="modeWalk">第一人稱步行</button>
+  <button id="modeOrbit">軌道環視</button>
+  <button id="modeWalk" class="on">第一人稱步行</button>
   <button id="tourBtn">▶ 自動導覽</button>
 </div>
 
-<div id="hint">拖曳旋轉・雙指縮放・點標籤看說明</div>
+<div id="hint">拖曳看向・WASD/搖桿移動・Q/E 升降</div>
 <button id="panelToggle">控制面板</button>
 
 <div id="panel">
@@ -146,7 +146,7 @@ document.addEventListener('touchend',e=>{
   </div>
 </div>
 
-<div id="rangeTag">黃框以北＝參訪區；腰部以南為未參訪區</div>
+<div id="rangeTag">黃框以北＝參訪區；黃框以南為未參訪區</div>
 
 <div id="card">
   <button id="cardClose">✕</button>
@@ -194,10 +194,12 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .1, 800);
-camera.position.copy(B(-10,46,2.5));
+// 預設載入：第一人稱步行，站在樓梯底步道起點往南看大平台（眼高約 1.6 m，棧道面 0.88）
+camera.position.copy(B(1.5,76,2.48));
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.copy(B(4,80,1.2));
+controls.target.copy(B(-9,40,1.0));
+camera.lookAt(controls.target);
 controls.enableDamping = true; controls.dampingFactor = .08;
 controls.maxDistance = 48; controls.minDistance = 1.2;
 controls.maxPolarAngle = Math.PI*.56; controls.minPolarAngle = Math.PI*.06;
@@ -299,7 +301,7 @@ function onModel(gltf){
   const q = new URLSearchParams(location.search);
   if(q.get('view')) goPreset(q.get('view'), true);
   if(q.get('card')) openCard(q.get('card'));
-  if(q.get('cam')){ const c=q.get('cam').split(',').map(Number);
+  if(q.get('cam')){ setMode('orbit'); const c=q.get('cam').split(',').map(Number);
     const t=(q.get('tgt')||'0,60,1').split(',').map(Number);
     planMode=false; controls.maxDistance=48;
     camera.position.copy(B(c[0],c[1],c[2])); controls.target.copy(B(t[0],t[1],t[2]));
@@ -493,7 +495,7 @@ const HOTSPOTS=[
   body:'從管控中心正下方下來，鋼構三段折返：格柵踏板、金屬網欄杆、扶手下連續 LED 燈條。樓梯底分左右兩支步道，再各自垂直向南走到大平台，中間沒有其他橫向步道。',
   nums:[['挑高','9 m'],['折返','三段'],['梯寬','約 1.4 m']]},
  {id:'platform', name:'大平台', pos:B(-8,40,1.6), mats:['Deck'],
-  body:'參訪區南端的大平台，約在四根柱子的範圍內，是全景照片的站位。平台以南就是腰部，參訪路線不過最凹處。',
+  body:'參訪區南端的大平台，約在四根柱子的範圍內，是全景照片的站位。參訪路線到平台為止，不再往南。',
   nums:[['範圍','四柱之間'],['約','9 × 9 m'],['棧道面','高出水面約 0.48 m']]},
  {id:'pump', name:'抽水機（東北角）', pos:B(24,86,3.2), mats:['Pipe'],
   body:'12 台抽水機集中在東北角：大泵粗立管彎頭穿牆、沉水泵圓筒半浸水中、上方吊鏈與電纜垂下。蓄滿後抽空約需 6 小時以上。試試控制面板的「暴雨蓄水」再「啟動抽水」。',
@@ -510,9 +512,6 @@ const HOTSPOTS=[
  {id:'column', name:'柱與樑格', pos:B(-12.5,62,6.5), mats:['Concrete'],
   body:'柱頂一定在兩根樑交叉的位置：四個樑格組成「田」字，柱就在田字四角，除非遇到邊緣斜牆。柱上成對 LED 燈具讓整個地下空間像伊斯坦堡地下水宮殿一樣變色。',
   nums:[['柱數','30 根'],['柱距','9 m'],['樑格','4.5 m']]},
- {id:'waist', name:'腰部（最凹處）', pos:B(-10,4,3.5), mats:[],
-  body:'池體是凹多邊形，腰部寬僅約 8 m。參訪只到腰部以北的上半段，沒有過最凹處——所以全景照片只看得到 5 座採光窗中的 3 座。腰部以南是未參訪區，可用「南段」按鈕飛過去看模型。',
-  nums:[['腰寬','約 8 m'],['全池長','約 152 m'],['面積','3,844 m²']]},
 ];
 let highlightMats=[], markerRing=null;
 function buildMarkers(){
@@ -659,7 +658,7 @@ document.getElementById('tourPause').onclick=e=>{
 };
 
 // ---- 模式：軌道 / 步行 ----
-let mode='orbit';
+let mode='walk';
 const keys={};
 let yaw=0,pitch=0,joyVec={x:0,y:0};
 function setMode(m){
@@ -678,6 +677,7 @@ function setMode(m){
     fly=null;
   }
 }
+setMode('walk'); // 初始模式：第一人稱步行（站位/朝向見 camera 初始化）
 document.getElementById('modeOrbit').onclick=()=>setMode('orbit');
 document.getElementById('modeWalk').onclick=()=>{ stopTour(); setMode('walk'); };
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
