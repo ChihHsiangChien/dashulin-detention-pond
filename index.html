@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>大樹林滯洪池 B池 水の秘密基地 — 線上遊歷</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   html,body{margin:0;height:100%;overflow:hidden;background:#0b1114;color:#eef3f0;
     font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
   #app{position:fixed;inset:0}
-  canvas{display:block}
+  canvas{display:block;touch-action:none}
   .bar{position:absolute;left:0;right:0;display:flex;gap:8px;align-items:center;
     padding:8px 10px;pointer-events:none;z-index:10}
   #topbar{top:0;background:linear-gradient(180deg,rgba(5,10,12,.82),rgba(5,10,12,0))}
@@ -21,11 +21,11 @@
   button:active{transform:scale(.97)}
   button.on{background:#1d6f5f;border-color:#7fd8c3}
   button.warn.on{background:#8a5a12;border-color:#ffcf7d}
-  #presets{bottom:0;overflow-x:auto;overflow-y:hidden;background:linear-gradient(0deg,rgba(5,10,12,.85),rgba(5,10,12,0));
+  #presets{bottom:0;overflow-x:auto;touch-action:pan-x;overflow-y:hidden;background:linear-gradient(0deg,rgba(5,10,12,.85),rgba(5,10,12,0));
     padding-bottom:12px;scrollbar-width:none}
   #presets::-webkit-scrollbar{display:none}
   #presets button{white-space:nowrap;flex:0 0 auto}
-  #panel{position:absolute;top:64px;right:10px;width:248px;max-height:calc(100% - 150px);overflow-y:auto;
+  #panel{position:absolute;top:64px;right:10px;width:248px;max-height:calc(100% - 150px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
     background:rgba(10,20,24,.90);border:1px solid rgba(255,255,255,.22);border-radius:14px;
     padding:12px;z-index:11;font-size:14px}
   #panel h3{margin:10px 0 6px;font-size:13px;opacity:.85;font-weight:700}
@@ -74,6 +74,17 @@
   #rangeTag{position:absolute;left:10px;bottom:70px;z-index:9;font-size:12px;display:none;
     background:rgba(90,60,10,.85);padding:6px 10px;border-radius:9px}
 </style>
+<script>
+// iPad Safari 防雙擊縮放：面板/按鈕快速連點不放大頁面（畫布手勢由 touch-action:none 處理）
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let __lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-__lastTouchEnd<=350 && !e.target.closest('canvas')) e.preventDefault();
+  __lastTouchEnd=now;
+},{passive:false});
+</script>
 <script type="importmap">
 {"imports":{
   "three":"./vendor/three.module.js",
@@ -312,7 +323,6 @@ if(window.__GLB_B64){
 
 // ---- 採光井光束 ----
 const SKY = [[-10.25,-32.75],[-5.75,-14.75],[-10.25,28.75],[-1.25,51.25],[12.25,69.25]];
-const SKY_NUM = [1,2,3,4,6]; // 空拍圖編號：5 號為誤標，五座為 1、2、3、4、6（南段 1/2、參訪區 3/4/6）
 let beamGroup=null, beamMat=null;
 function buildBeams(){
   beamGroup = new THREE.Group();
@@ -489,7 +499,7 @@ const HOTSPOTS=[
   body:'12 台抽水機集中在東北角：大泵粗立管彎頭穿牆、沉水泵圓筒半浸水中、上方吊鏈與電纜垂下。蓄滿後抽空約需 6 小時以上。試試控制面板的「暴雨蓄水」再「啟動抽水」。',
   nums:[['台數','12（6大6小）'],['總抽水量','4.62 m³/s'],['約','277 m³/分']]},
  {id:'skylight', name:'採光井', pos:B(-1.25,51.25,8.6), mats:['SkyMirror','SkyPerf'],
-  body:'頂板 5 座八角形觀察窗：外八角落在單一樑格內，內圈八角沖孔鋼板加十字框，斜面是鑽石切面般的鏡面。陽光斜射時形成「耶穌光」光束。參訪區看得到 3 座（編號 3、4、6），南段還有 2 座（編號 1、2）。',
+  body:'頂板 5 座八角形觀察窗：外八角落在單一樑格內，內圈八角沖孔鋼板加十字框，斜面是鑽石切面般的鏡面。陽光斜射時形成「耶穌光」光束。參訪區看得到 3 座，南段還有 2 座。',
   nums:[['座數','5'],['外八角直徑','約 2.1 m'],['參訪區可見','3 座']]},
  {id:'overflow', name:'溢流孔', pos:B(2,38,8.42), mats:['OverflowGlow'],
   body:'東側斜牆（水道側）上方一排圓孔，緊貼樑下、三孔一組，孔內透金光。水位漲到這個高度就會溢流出去——把水位滑桿拉到接近 8.42 m 看看。',
@@ -549,7 +559,7 @@ function buildLabels(){
   SKY.forEach(([x,y],i)=>{
     const el=document.createElement('div');
     el.className='label small'+(i<2?' south':'');
-    el.textContent='採光井 '+SKY_NUM[i]+(i<2?'（南段）':'');
+    el.textContent='採光井'+(i<2?'（南段）':'');
     el.onclick=()=>openCard('skylight');
     wrap.appendChild(el); labelEls.push({el,pos:B(x,y,9.3)});
   });
@@ -585,9 +595,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 // ---- 預設視點 ----
 const PRESETS=[
  {id:'stairs', name:'樓梯入口', pos:B(7,63,2.4), tgt:B(1,78,4.5)},
- {id:'west', name:'西腿步道', pos:B(-15,66,2.5), tgt:B(-13,42,1.6)},
  {id:'platform', name:'大平台（照片構圖）', pos:B(-10,46,2.5), tgt:B(4,82,0.4)},
- {id:'waist', name:'腰部', pos:B(-9,20,3.2), tgt:B(-8,-16,2.2)},
  {id:'south', name:'南段（未參訪）', pos:B(-7,-6,3.4), tgt:B(-6,-44,2.0)},
  {id:'pump', name:'東北角抽水機', pos:B(6,70,2.6), tgt:B(25,87,3.0)},
  {id:'plan', name:'俯視全區', pos:B(6,14,165), tgt:B(6,15,0), plan:true},
